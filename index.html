@@ -227,19 +227,26 @@ function stepsFor(x){const it=x.i,a=x.a,out=[];
  if(info.length)out.push({s:'info',t:{ar:'معلومات موثقة تانية',en:'Other verified facts'},p:info.map(z=>'<b>'+esc(L(z.k))+':</b> '+esc(L(z.v))).join('<br><br>'),src:info[0].src});
  return out}
 function whyText(x){const it=x.i,a=x.a,n=L(it.name),c=L(countries[it.country]);
- if(lang==='ar'){let t=`${n} في ${c}. `;
-  t+=a.ok.length?`ده مناسب لك في: ${a.ok.map(z=>L(z.r)).join('، ')}. `:'';
-  t+=a.miss.length?`الحاجات الناقصة عندك: ${a.miss.map(z=>L(z.r)).join('، ')}. جهّزها الأول. `:(a.res.length?'مفيش حاجة مؤكدة ناقصاك دلوقتي. ':'');
-  if(a.unk.length)t+=`في حاجات لسه ما اتأكدناش منها، افتح الرابط الرسمي. `;
-  t+='وفي الآخر، دايماً اتأكد من الموقع الرسمي قبل ما تقدم أو تدفع.';return t}
+ if(lang==='ar'){let t=`بص يا باشا، ${n} في ${c}. `;
+  t+=a.ok.length?`ده ماشي معاك في: ${a.ok.map(z=>L(z.r)).join('، ')}. `:'';
+  t+=a.miss.length?`اللي لسه ناقصك: ${a.miss.map(z=>L(z.r)).join('، ')}. ابدأ بيها الأول. `:(a.res.length?'مفيش حاجة مؤكدة ناقصاك دلوقتي. ':'');
+  if(a.unk.length)t+='وفيه حاجات لسه مش متأكدين منها، افتح اللينك الرسمي. ';
+  t+='وقبل ما تقدم أو تدفع، اتأكد دايماً من الموقع الرسمي.';return t}
  let t=`${n} in ${c}. `;t+=a.ok.length?`You meet: ${a.ok.map(z=>L(z.r)).join('; ')}. `:'';
  t+=a.miss.length?`You are missing: ${a.miss.map(z=>L(z.r)).join('; ')}. Prepare these first. `:'';
  if(a.unk.length)t+='Some items are not verified, check the official link. ';return t+'Always confirm on the official site before you apply or pay.'}
-function speak(btn,text){const s=window.speechSynthesis;if(!s)return alert('المتصفح مش بيدعم القراءة بالصوت');
- if(s.speaking){s.cancel();btn.classList.remove('on');return}
- const u=new SpeechSynthesisUtterance(text);const want=lang==='ar'?'ar':'en';u.lang=lang==='ar'?'ar-EG':'en-US';
- const v=s.getVoices().find(v=>v.lang.toLowerCase().startsWith(want));if(v)u.voice=v;
+let curAud=null;
+function synth(btn,text){const s=window.speechSynthesis;if(!s){btn.classList.remove('on');return alert('المتصفح مش بيدعم القراءة بالصوت')}
+ const u=new SpeechSynthesisUtterance(text);u.lang=lang==='ar'?'ar-EG':'en-US';const vs=s.getVoices();
+ const v=lang==='ar'?(vs.find(v=>/^ar[-_]EG/i.test(v.lang))||vs.find(v=>v.lang.toLowerCase().startsWith('ar'))):vs.find(v=>v.lang.toLowerCase().startsWith('en'));if(v)u.voice=v;
  u.onend=u.onerror=()=>btn.classList.remove('on');btn.classList.add('on');s.speak(u)}
+function speak(btn,text,id){const s=window.speechSynthesis;
+ if(curAud){curAud.pause();curAud=null;btn.classList.remove('on');return}
+ if(s&&s.speaking){s.cancel();btn.classList.remove('on');return}
+ const play=()=>{const a=new Audio(window.__AUD[id]);curAud=a;a.onended=a.onerror=()=>{curAud=null;btn.classList.remove('on')};btn.classList.add('on');a.play().catch(()=>{curAud=null;btn.classList.remove('on');synth(btn,text)})};
+ if(lang==='ar'&&id){if(window.__AUD&&window.__AUD[id])return play();
+  const sc=document.createElement('script');sc.src='audio/'+id+'.js';sc.onload=()=>window.__AUD&&window.__AUD[id]?play():synth(btn,text);sc.onerror=()=>synth(btn,text);document.head.append(sc);return}
+ synth(btn,text)}
 function roadmap(){
  view='road';$('#restart').hidden=false;const R=ranked();if(!R.length){app.innerHTML='<p>مفيش اختيارات متاحة.</p>';return}
  if(sel&&!R.find(x=>x.i.id===sel)){const z=itemById(sel);if(z)R.unshift({i:z,a:analyse(z),c:0})}
@@ -262,7 +269,7 @@ function roadmap(){
  <p class="note">${lang==='ar'?'المعلومات اتقرت من الصفحات الرسمية المكتوبة جنب كل بند في '+D.date+'. أي حاجة مكتوب عليها "لسه مش متأكدين" ما اتحققناش منها. افترضنا إنك مصري ومقيم في مصر. اتأكد من الموقع الرسمي قبل ما تقدم أو تدفع.':'Read from the official pages linked on each item on '+D.date+'. Items marked not verified were not checked. We assume you are Egyptian and live in Egypt. Always confirm on the official site before you apply or pay.'}</p>`;
  app.querySelectorAll('.pick').forEach(b=>b.onclick=()=>{sel=b.dataset.id;roadmap();window.scrollTo(0,0)});
  app.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;roadmap()});
- $('#spk').onclick=e=>speak(e.currentTarget,why);
+ $('#spk').onclick=e=>speak(e.currentTarget,why,it.id);
  $('#sv').onclick=()=>{toggleSave(it.id);roadmap()};bindChecks(it);navUpdate();
 }
 
@@ -334,7 +341,7 @@ function openAsst(){const ov=document.createElement('div');ov.className='sheet';
  ov.querySelector('#x').onclick=()=>ov.remove();window.__asst={ask,say}}
 
 $('#fab').onclick=openAsst;
-$('#restart').onclick=()=>{speechSynthesis&&speechSynthesis.cancel();P={};save();sel=null;$('#nav').hidden=true;$('#fab').hidden=true;chatFlow()};
+$('#restart').onclick=()=>{window.speechSynthesis&&speechSynthesis.cancel();if(curAud){curAud.pause();curAud=null}P={};save();sel=null;$('#nav').hidden=true;$('#fab').hidden=true;chatFlow()};
 let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#installBtn');b.hidden=false;b.onclick=()=>dip.prompt()});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 load().then(()=>{window.__app={roadmap,planView,calcView,openAsst,T,saveT};P._done?(roadmap(),renderLanding()):chatFlow();const h=location.hash.slice(1);if(P._done){if(h==='plan')planView();if(h==='calc')calcView();if(h.startsWith('asst')){openAsst();['الورق المطلوب','التكلفة'].forEach(q=>window.__asst.ask(q))}}});
