@@ -333,12 +333,20 @@ function openAsst(){const ov=document.createElement('div');ov.className='sheet';
  document.body.append(ov);const am=ov.querySelector('#am');
  const say=(h,me)=>{const d=bub(h,me);am.append(d);am.scrollTop=am.scrollHeight};
  const ask=q=>{say(esc(q),true);say(answer(q,itemById(cur)))};
+ const WK='https://polished-resonance-a9a6.atrww07410.workers.dev/';
+ const mkctx=it=>{const o=[L(it.name)+' | الرسمي: '+it.official];(it.req||[]).forEach(r=>o.push('شرط: '+L(r.r||r)+(r.src?' (مصدر: '+r.src+')':'')));(it.facts||[]).forEach(f=>o.push(L(f.k)+': '+L(f.v)+' (مصدر: '+f.src+')'));return o.join('\n').slice(0,13000)};
+ const askAI=async q=>{say(esc(q),true);const w0=bub('…',false);am.append(w0);const w=w0.querySelector('.bub');am.scrollTop=am.scrollHeight;
+  const fb=()=>{w.innerHTML='<i>المساعد مش متاح دلوقتي، هعرض الإجابات العادية.</i><br>'+answer(q,itemById(cur));am.scrollTop=am.scrollHeight};
+  try{const c=new AbortController();const tm=setTimeout(()=>c.abort(),45000);
+   const r=await fetch(WK,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({q:q.slice(0,500),ctx:mkctx(itemById(cur)),m:'gemma'}),signal:c.signal});clearTimeout(tm);
+   const j=await r.json();if(!r.ok||!j.a)return fb();
+   w.innerHTML=esc(j.a).replace(/(https?:\/\/[^\s)،]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:var(--teal)">$1</a>').replace(/\n/g,'<br>')+'<div class="src"><span>رد المساعد الذكي من البيانات الموثقة بس · '+D.date+'</span></div>';am.scrollTop=am.scrollHeight}catch(e){fb()}};
  say(lang==='ar'?'أنا بجاوب من البيانات الموثقة بس، ومع كل إجابة المصدر. اسألني عن الخيار اللي فوق.':'I answer only from the sourced data, with the source on each answer.');
  const qs=lang==='ar'?['الورق المطلوب','التكلفة','المواعيد','الشروط','ناقصني إيه؟','المصادر','أنسب خيار']:['Documents','Cost','Deadlines','Requirements','What am I missing?','Sources','Best option'];
  ov.querySelector('#aq').innerHTML=qs.map(q=>`<button class="chip">${q}</button>`).join('');ov.querySelectorAll('#aq .chip').forEach(b=>b.onclick=()=>ask(b.textContent));
  ov.querySelector('#as').onchange=e=>{cur=e.target.value};
- const go=()=>{const i=ov.querySelector('#ai');if(i.value.trim()){ask(i.value.trim());i.value=''}};ov.querySelector('#ag').onclick=go;ov.querySelector('#ai').onkeydown=e=>{if(e.key==='Enter')go()};
- ov.querySelector('#x').onclick=()=>ov.remove();window.__asst={ask,say}}
+ const go=()=>{const i=ov.querySelector('#ai');if(i.value.trim()){askAI(i.value.trim());i.value=''}};ov.querySelector('#ag').onclick=go;ov.querySelector('#ai').onkeydown=e=>{if(e.key==='Enter')go()};
+ ov.querySelector('#x').onclick=()=>ov.remove();window.__asst={ask,say,askAI}}
 
 $('#fab').onclick=openAsst;
 $('#restart').onclick=()=>{window.speechSynthesis&&speechSynthesis.cancel();if(curAud){curAud.pause();curAud=null}P={};save();sel=null;$('#nav').hidden=true;$('#fab').hidden=true;chatFlow()};
