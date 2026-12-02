@@ -79,6 +79,32 @@ main{padding-bottom:150px}
 .authbox .lbtn{background:none;border:0;color:var(--mut);font:inherit;margin-top:8px;text-decoration:underline}
 .authbox small,.authbox p{color:var(--mut);font-size:.8rem;line-height:1.6}
 .authbox .err{color:#ff7b7b}
+
+#land{display:none}
+@media(min-width:900px){
+#land{display:block;max-width:1120px;margin:0 auto;padding:28px 24px 0}
+#land section{margin:44px 0}
+#land h2{font-size:1.5rem;color:var(--gold2);margin-bottom:16px}
+.hero{padding:48px 40px;border-radius:28px;background:linear-gradient(135deg,rgba(240,185,74,.16),rgba(46,196,182,.10));border:1px solid var(--line);text-align:center}
+.hero h1{font-size:2.6rem;line-height:1.3;margin-bottom:14px}
+.hero p{color:var(--mut);font-size:1.15rem;max-width:720px;margin:0 auto 24px}
+.cta{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#2a1c00;border:0;border-radius:30px;padding:14px 36px;font:inherit;font-size:1.1rem;font-weight:700;cursor:pointer}
+.stats{display:flex;justify-content:center;gap:48px;margin-top:32px}.stats b{display:block;font-size:1.6rem;color:var(--gold2)}.stats span{color:var(--mut);font-size:.9rem}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px 18px;color:var(--txt);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;transition:transform .15s,border-color .15s}
+.cat:hover{transform:translateY(-4px);border-color:var(--gold)}.ci{font-size:2.4rem}.cat b{font-size:1.2rem}.cat small{color:var(--mut)}.cat em{font-style:normal;color:var(--teal);font-size:.85rem}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.lc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.lc h3{font-size:1.05rem}.lc p{color:var(--mut);font-size:.9rem;flex:1}.lt{display:flex;justify-content:space-between;font-size:.8rem;color:var(--gold2)}
+.lc .src{display:flex;flex-direction:column;gap:2px;font-size:.78rem}.lc .src a{color:var(--teal)}.lc .src span{color:var(--mut)}
+.how{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}.hw{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px}
+.hw i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#2a1c00;font-style:normal;font-weight:700;margin-bottom:10px}.hw p{color:var(--mut);font-size:.9rem}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:10px}.faq summary{cursor:pointer;font-weight:600}.faq p{color:var(--mut);margin-top:8px}
+.srcnote p{color:var(--mut);font-size:.9rem;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:16px;word-break:break-word}
+.chath{text-align:center;margin-top:20px}
+#land .chath{margin-bottom:0}
+main{max-width:720px}
+}
 </style>
 </head>
 <body>
@@ -163,7 +189,7 @@ async function botSay(chat,t){const ty=bub('<span class="typing"><i></i><i></i><
 const scroll=()=>window.scrollTo({top:document.body.scrollHeight,behavior:FAST?'auto':'smooth'});
 function show(v){return v}
 async function chatFlow(){
- $('#restart').hidden=true;app.innerHTML='';const chat=document.createElement('div');app.append(chat);
+ $('#restart').hidden=true;app.innerHTML='';renderLanding();const chat=document.createElement('div');chat.id='chatsec';app.append(chat);
  for(const q of Q){
   if(P[q.id]!==undefined&&P._done)continue;
   const text=typeof q.ar==='function'?q.ar():q.ar;await botSay(chat,text);
@@ -310,8 +336,31 @@ function openAsst(){const ov=document.createElement('div');ov.className='sheet';
 $('#fab').onclick=openAsst;
 $('#restart').onclick=()=>{speechSynthesis&&speechSynthesis.cancel();P={};save();sel=null;$('#nav').hidden=true;$('#fab').hidden=true;chatFlow()};
 let dip;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#installBtn');b.hidden=false;b.onclick=()=>dip.prompt()});
-if('serviceWorker'in navigator&&location.protocol==='https:')0;
-load().then(()=>{window.__app={roadmap,planView,calcView,openAsst,T,saveT};P._done?roadmap():chatFlow();const h=location.hash.slice(1);if(P._done){if(h==='plan')planView();if(h==='calc')calcView();if(h.startsWith('asst')){openAsst();['الورق المطلوب','التكلفة'].forEach(q=>window.__asst.ask(q))}}});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+load().then(()=>{window.__app={roadmap,planView,calcView,openAsst,T,saveT};P._done?(roadmap(),renderLanding()):chatFlow();const h=location.hash.slice(1);if(P._done){if(h==='plan')planView();if(h==='calc')calcView();if(h.startsWith('asst')){openAsst();['الورق المطلوب','التكلفة'].forEach(q=>window.__asst.ask(q))}}});
+
+/* ---------- landing (wide screens) ---------- */
+function renderLanding(){
+ let el=document.getElementById('land');if(el)el.remove();
+ if(P._done)return;
+ const F=[['sh','sh'],['csc','csc'],['uk','uk'],['tour-de','tour-de'],['esc','esc'],['oppcard-de','oppcard-de'],['tum','tum'],['bme','bme'],['ubc','ubc']].map(x=>itemById(x[0])).filter(Boolean);
+ const cnt=g=>items.filter(i=>GOALS[g].includes(i.type)).length;
+ const cats=[['tourism','🧳','سياحة','فيزا وورق السفر القصير'],['study','🎓','دراسة ومنح','جامعات ومنح وفيزا دراسة'],['work','💼','شغل / مهنة','تصاريح وفرص شغل'],['volunteer','🤝','تطوع / أوبير','برامج تطوع وأوبير']];
+ const hosts=new Set();items.forEach(i=>{hosts.add(host(i.official));(i.facts||[]).forEach(f=>f.src&&hosts.add(host(f.src)))});
+ const fcard=i=>{const f=(i.facts||[])[0];const t=(TYPES[i.type]||{});const txt=f?L(f.v):'';return `<article class="lc"><div class="lt"><span>${t.i||''} ${t.ar||''}</span><span>${FLAGS[i.country]||''} ${esc(L(countries[i.country])||'')}</span></div><h3>${esc(L(i.name))}</h3>${f?`<p>${esc(txt.length>170?txt.slice(0,170)+'…':txt)}</p>`:''}<div class="src"><a href="${esc(i.official)}" target="_blank" rel="noopener">المصدر الرسمي: ${esc(host(i.official))}</a><span>آخر مراجعة: ${D.date}</span></div></article>`};
+ const faq=[['المعلومات دي من فين؟','كل معلومة في التطبيق جنبها رابط المصدر وتاريخ آخر مراجعة. اللي مقدرناش نتأكد منه بنكتبه "لسه مش متأكدين" ومبنخمّنش.'],['التطبيق بيكلّف؟','لأ، مجاني. مفيش دفع ولا رقم تليفون.'],['محتاج حساب؟','لأ. التطبيق شغال من غير حساب وكل حاجة بتتحفظ على جهازك. لو عملت حساب (إيميل وباسورد) خطتك بتتزامن بين أجهزتك.'],['بياناتي بتتخزن فين؟','من غير حساب: على جهازك بس. مع حساب: إيميلك وإجاباتك وخطتك في قاعدة بيانات Firebase، ومحدش غيرك يقدر يقراها.'],['ده بديل للقنصلية أو الجامعة؟','لأ. مرشد بيجمّعلك الخطوات والمصادر، والقرار والتقديم الرسمي بيتم من الجهات نفسها.']];
+ el=document.createElement('div');el.id='land';
+ el.innerHTML=`<section class="hero"><h1>سافر، ادرس، اشتغل... وإنت عارف كل خطوة</h1><p>مرشد بيسألك كام سؤال بسيط وبيطلعلك خريطة طريق بالورق المطلوب والتكلفة، وكل معلومة معاها مصدرها وتاريخ مراجعتها.</p><button class="cta" type="button" id="ctaStart">ابدأ دلوقتي</button><div class="stats"><div><b>${items.length}</b><span>مسار وجامعة</span></div><div><b>${hosts.size}</b><span>مصدر رسمي</span></div><div><b>${D.date}</b><span>آخر مراجعة</span></div></div></section>
+ <section><h2>اختار هدفك</h2><div class="cats">${cats.map(c=>`<button type="button" class="cat" data-g="${c[0]}"><span class="ci">${c[1]}</span><b>${c[2]}</b><small>${c[3]}</small><em>${cnt(c[0])} اختيار</em></button>`).join('')}</div></section>
+ <section><h2>مسارات وجامعات مختارة</h2><div class="lgrid">${F.map(fcard).join('')}</div></section>
+ <section><h2>إزاي بيشتغل؟</h2><div class="how">${[['١','جاوب على أسئلة بسيطة','هدفك، سنّك، مؤهلك، الإنجليزي والميزانية.'],['٢','خد خريطة الطريق','الاختيارات المناسبة ليك مع اللي ناقصك.'],['٣','جهّز الورق','قايمة ورق تعلّم عليها وتحفظها.'],['٤','احسب التكلفة','حاسبة بأرقام من المصادر الرسمية.']].map(h=>`<div class="hw"><i>${h[0]}</i><b>${h[1]}</b><p>${h[2]}</p></div>`).join('')}</div></section>
+ <section><h2>أسئلة شائعة</h2><div class="faq">${faq.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></section>
+ <section class="srcnote"><h2>عن المصادر</h2><p>بنعتمد على المواقع الرسمية للجامعات والسفارات والحكومات. المصادر اللي استخدمناها (${hosts.size}): ${[...hosts].sort().map(h=>esc(h)).join('، ')}. الأرقام والمواعيد بتتغير، فراجع المصدر الرسمي قبل أي قرار.</p></section>
+ <h2 class="chath">أو ابدأ المحادثة مع مرشد</h2>`;
+ document.body.insertBefore(el,app);
+ const go=g=>{const c=document.getElementById('chatsec');c&&c.scrollIntoView({behavior:'smooth'});if(g){const t=setInterval(()=>{const b=[...document.querySelectorAll('#chatsec .chip')].find(x=>x.textContent.includes({tourism:'سياحة',study:'دراسة',work:'شغل',volunteer:'تطوع'}[g]));if(b){clearInterval(t);b.click()}},300);setTimeout(()=>clearInterval(t),6000)}};
+ el.querySelectorAll('.cat').forEach(b=>b.onclick=()=>go(b.dataset.g));$('#ctaStart').onclick=()=>go();
+}
 })();
 </script>
 <script type="module">import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
