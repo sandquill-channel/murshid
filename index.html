@@ -245,7 +245,7 @@ function speak(btn,text,id){const s=window.speechSynthesis;
  if(s&&s.speaking){s.cancel();btn.classList.remove('on');return}
  const play=()=>{const a=new Audio(window.__AUD[id]);curAud=a;a.onended=a.onerror=()=>{curAud=null;btn.classList.remove('on')};btn.classList.add('on');a.play().catch(()=>{curAud=null;btn.classList.remove('on');synth(btn,text)})};
  if(lang==='ar'&&id){if(window.__AUD&&window.__AUD[id])return play();
-  const sc=document.createElement('script');sc.src='audio/'+id+'.js';sc.onload=()=>window.__AUD&&window.__AUD[id]?play():synth(btn,text);sc.onerror=()=>synth(btn,text);document.head.append(sc);return}
+  const sc=document.createElement('script');sc.src='audio/audio/'+id+'.js';sc.onload=()=>window.__AUD&&window.__AUD[id]?play():synth(btn,text);sc.onerror=()=>synth(btn,text);document.head.append(sc);return}
  synth(btn,text)}
 function roadmap(){
  view='road';$('#restart').hidden=false;const R=ranked();if(!R.length){app.innerHTML='<p>مفيش اختيارات متاحة.</p>';return}
@@ -258,7 +258,7 @@ function roadmap(){
  <section class="hero"><span class="tag">${TY.i} ${TY[lang]} · ${FLAGS[it.country]||''} ${esc(L(countries[it.country]))}</span>
   <h1>${esc(L(it.name))}</h1>
   <div class="fit"><b>${x.a.score===null?'؟':x.a.okn+'/'+x.a.known}</b><div class="meter"><i style="width:${x.a.score||0}%"></i></div><small>${lang==='ar'?'شروط مؤكدة متحققة (من اللي اتأكدنا منه بس)':'verified conditions met'}</small></div>
-  <button class="speak" id="spk"><span class="ico">🔊</span><span>${lang==='ar'?'اسمع ليه ده مناسب لك':'Hear why this fits you'}</span></button>
+  <button class="speak" id="spk"><span class="ico">🔊</span><span>${lang==='ar'?'اسمع الملخص والخطوات':'Hear why this fits you'}</span></button>
   <div class="lang"><button data-l="ar" class="${lang==='ar'?'on':''}">العربية</button><button data-l="en" class="${lang==='en'?'on':''}">English</button></div>
   <p class="sub" style="margin-top:10px">${esc(why)}</p>
   <button class="savebtn ${T.saved.includes(it.id)?'on':''}" id="sv">${T.saved.includes(it.id)?'⭐ في خطتي (اضغط للإزالة)':'☆ أضف لخطتي'}</button></section>
